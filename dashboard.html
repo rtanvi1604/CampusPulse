@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPulse | Dashboard</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/firebase.js"></script>
+    <script src="js/feedback.js"></script>
+    <script src="js/exam.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/admin.js"></script>
+    <script src="js/chatbot.js"></script>
+    <script src="js/calendar.js"></script>
+    <script src="js/ai-planner.js"></script>
+    <style>
+        /* Additional styles for the resources section */
+        .resources-section {
+            padding: 2rem;
+            background: #f8fafc;
+        }
+        
+        .filter-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+        }
+        
+        .filter-section h3 {
+            margin-bottom: 1rem;
+            color: #333;
+        }
+        
+        .filter-controls {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr) auto auto;
+            gap: 1rem;
+            align-items: end;
+        }
+        
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .filter-group label {
+            font-weight: 600;
+            color: #555;
+            font-size: 0.9rem;
+        }
+        
+        .filter-input, .filter-select {
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            width: 100%;
+        }
+        
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: #4361ee;
+        }
+        
+        .filter-help {
+            margin-top: 1rem;
+            color: #64748b;
+            font-size: 0.9rem;
+            font-style: italic;
+        }
+        
+        .resources-display {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        
+        .resources-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #f1f5f9;
+        }
+        
+        .resources-count {
+            background: #4361ee;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+        
+        .resources-list {
+            display: grid;
+            gap: 1rem;
+        }
+        
+        .resource-card {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            align-items: center;
+            transition: all 0.3s;
+        }
+        
+        .resource-card:hover {
+            border-color: #4361ee;
+            box-shadow: 0 4px 12px rgba(67, 97, 238, 0.15);
+        }
+        
+        .resource-icon {
+            background: #f1f5f9;
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #4361ee;
+        }
+        
+        .resource-info h4 {
+            margin: 0 0 0.5rem 0;
+            color: #333;
+        }
+        
+        .resource-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-bottom: 0.75rem;
+            font-size: 0.9rem;
+            color: #64748b;
+        }
+        
+        .meta-item {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        
+        .resource-description {
+            color: #555;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+        
+        .resource-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+        
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .unit-badge {
+            background: #f0f9ff;
+            color: #0369a1;
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            border: 1px solid #bae6fd;
+            display: inline-block;
+            margin-right: 0.5rem;
+        }
+        
+        /* Loading and Error States */
+        .loading, .error-state, .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem;
+            text-align: center;
+            color: #64748b;
+        }
+        
+        .loading i {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+            color: #4361ee;
+        }
+        
+        .error-state i {
+            color: #ef4444;
+            margin-bottom: 1rem;
+        }
+        
+        .empty-state i {
+            color: #94a3b8;
+            margin-bottom: 1rem;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .filter-controls {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .filter-controls {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .resource-card {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+            
+            .resource-meta {
+                justify-content: center;
+            }
+            
+            .resource-actions {
+                justify-content: center;
+                margin-top: 1rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .filter-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .resources-section {
+                padding: 1rem;
+            }
+            
+            .filter-section {
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>CampusPulse</span>
+            </div>
+        </div>
+        <nav class="sidebar-nav">
+            <a href="#overview" class="nav-item active">
+                <i class="fas fa-home"></i>
+                <span>Overview</span>
+            </a>
+            <a href="#feedback" class="nav-item">
+                <i class="fas fa-comment"></i>
+                <span>Feedback</span>
+            </a>
+            <a href="#exams" class="nav-item">
+                <i class="fas fa-calendar-alt"></i>
+                <span>Exams</span>
+            </a>
+            <a href="#resources" class="nav-item">
+                <i class="fas fa-book"></i>
+                <span>Resources</span>
+            </a>
+            <a href="#analytics" class="nav-item">
+                <i class="fas fa-chart-bar"></i>
+                <span>Analytics</span>
+            </a>
+            <a href="index.html" class="nav-item">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Home</span>
+            </a>
+        </nav>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <div class="top-bar-left">
+                <h1>Student Dashboard</h1>
+            </div>
+            <div class="top-bar-right">
+                <div class="user-profile">
+                    <i class="fas fa-user-circle"></i>
+                    <span>Student User</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- Overview Section -->
+        <section id="overview" class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-home"></i> Overview</h2>
+                <p>Welcome to your campus dashboard</p>
+            </div>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4361ee20, #7209b720);">
+                        <i class="fas fa-calendar" style="color: #4361ee;"></i>
+                    </div>
+                    <h3>Upcoming Exams</h3>
+                    <div class="stat-value" id="upcomingExams">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #4cc9f020, #7209b720);">
+                        <i class="fas fa-comments" style="color: #4cc9f0;"></i>
+                    </div>
+                    <h3>Feedback Given</h3>
+                    <div class="stat-value" id="feedbackCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f8961e20, #7209b720);">
+                        <i class="fas fa-download" style="color: #f8961e;"></i>
+                    </div>
+                    <h3>Resources Downloaded</h3>
+                    <div class="stat-value" id="resourcesCount">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon" style="background: linear-gradient(135deg, #f7258520, #7209b720);">
+                        <i class="fas fa-chart-line" style="color: #f72585;"></i>
+                    </div>
+                    <h3>Current Load</h3>
+                    <div class="stat-value" id="currentLoad">Low</div>
+                </div>
+            </div>
+
+            <div class="quick-actions">
+                <h3>Quick Actions</h3>
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="scrollToSection('feedback')">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Give Feedback</span>
+                    </button>
+                    <button class="action-btn" onclick="scrollToSection('exams')">
+                        <i class="fas fa-calendar-plus"></i>
+                        <span>Add Exam</span>
+                    </button>
+                    <button class="action-btn" onclick="scrollToSection('resources')">
+                        <i class="fas fa-search"></i>
+                        <span>Find Resources</span>
+                    </button>
+                    <button class="action-btn" onclick="window.open('admin-panel.html', '_blank')">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Admin View</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Feedback Section -->
+        <section id="feedback" class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-comment"></i> Anonymous Feedback</h2>
+                <p>Share your campus experience anonymously</p>
+            </div>
+            
+            <div class="content-card">
+                <div class="feedback-form">
+                    <div class="form-group">
+                        <label for="feedbackText"><i class="fas fa-edit"></i> Your Feedback</label>
+                        <textarea id="feedbackText" placeholder="Type your feedback here... 
+                        What's working well? What needs improvement?
+                        Feel free to share anything about academics, infrastructure, or campus life..." rows="6"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="category"><i class="fas fa-tag"></i> Category</label>
+                        <select id="category">
+                            <option value="">Select Category</option>
+                            <option value="Academics">📚 Academics</option>
+                            <option value="Exams">📝 Exams</option>
+                            <option value="Infrastructure">🏛️ Infrastructure</option>
+                            <option value="Hostel">🏠 Hostel</option>
+                            <option value="Transport">🚌 Transport</option>
+                            <option value="General">💬 General</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <button class="submit-btn" onclick="submitFeedback()">
+                            <i class="fas fa-paper-plane"></i> Submit Feedback
+                        </button>
+                    </div>
+                    
+                    <div id="status" class="status-message"></div>
+                </div>
+                
+                <div class="feedback-tips">
+                    <h4><i class="fas fa-lightbulb"></i> Tips for effective feedback:</h4>
+                    <ul>
+                        <li>Be specific about your experiences</li>
+                        <li>Focus on constructive suggestions</li>
+                        <li>Your feedback is completely anonymous</li>
+                        <li>Regular feedback helps improve campus life</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Exams Section -->
+        <section id="exams" class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-calendar-alt"></i> Exam Management</h2>
+                <p>Track and manage your exam schedule</p>
+            </div>
+            
+            <div class="content-card">
+                <div class="exam-form">
+                    <h3><i class="fas fa-plus-circle"></i> Add New Exam</h3>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="subject"><i class="fas fa-book"></i> Subject</label>
+                            <input type="text" id="subject" placeholder="Enter subject name">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="examDate"><i class="fas fa-calendar"></i> Exam Date</label>
+                            <input type="date" id="examDate">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="examType"><i class="fas fa-graduation-cap"></i> Exam Type</label>
+                        <select id="examType">
+                            <option value="">Select Exam Type</option>
+                            <option value="Internal">📝 Internal</option>
+                            <option value="Model">📊 Model</option>
+                            <option value="Semester">🎓 Semester</option>
+                            <option value="Quiz">✏️ Quiz</option>
+                            <option value="Assignment">📄 Assignment</option>
+                        </select>
+                    </div>
+                    
+                    <button class="submit-btn" onclick="addExam()">
+                        <i class="fas fa-calendar-plus"></i> Add Exam to Schedule
+                    </button>
+                    
+                    <div id="examStatus" class="status-message"></div>
+                </div>
+                
+                <div class="exam-chart">
+                     <h3><i class="fas fa-chart-line"></i> Exam Load Overview</h3>
+                    <div class="chart-container">
+                        <canvas id="loadChart" width="800" height="400"></canvas>
+                    </div>
+                    <div id="loadResult" class="exam-list"></div>
+                    <div id="highLoadWarning" style="display: none;"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Updated Study Resources Section -->
+        <section id="resources" class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-book"></i> Study Resources</h2>
+                <p>Access notes, PYQs, and study materials</p>
+            </div>
+            
+            <div class="content-card">
+                <!-- Filter Section -->
+                <div class="filter-section">
+                    <h3>Filter Resources</h3>
+                    <div class="filter-controls">
+                        <div class="filter-group">
+                            <label for="subjectInput">Subject</label>
+                            <input type="text" id="subjectInput" class="filter-input" placeholder="e.g., DWDM, A&DS">
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="departmentSelect">Department</label>
+                            <select id="departmentSelect" class="filter-select">
+                                <option value="">All Departments</option>
+                                <option value="CSE">CSE</option>
+                                <option value="IT">IT</option>
+                                <option value="AI&DS">AI&DS</option>
+                                <option value="AI&ML">AI&ML</option>
+                                <option value="MECH">MECH</option>
+                                <option value="EEE">EEE</option>
+                                <option value="ECE">ECE</option>
+                                <option value="CSBS">CSBS</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="semesterSelect">Semester</label>
+                            <select id="semesterSelect" class="filter-select">
+                                <option value="">All Semesters</option>
+                                <option value="Sem 1">Sem 1</option>
+                                <option value="Sem 2">Sem 2</option>
+                                <option value="Sem 3">Sem 3</option>
+                                <option value="Sem 4">Sem 4</option>
+                                <option value="Sem 5">Sem 5</option>
+                                <option value="Sem 6">Sem 6</option>
+                                <option value="Sem 7">Sem 7</option>
+                                <option value="Sem 8">Sem 8</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="unitSelect">Unit</label>
+                            <select id="unitSelect" class="filter-select">
+                                <option value="">All Units</option>
+                                <option value="Unit 1">Unit 1</option>
+                                <option value="Unit 2">Unit 2</option>
+                                <option value="Unit 3">Unit 3</option>
+                                <option value="Unit 4">Unit 4</option>
+                                <option value="Unit 5">Unit 5</option>
+                            </select>
+                        </div>
+                        
+                        <div class="filter-group">
+                            <label for="typeSelect">Type</label>
+                            <select id="typeSelect" class="filter-select">
+                                <option value="">All Types</option>
+                                <option value="Notes">Notes</option>
+                                <option value="QB">PYQ Papers</option>
+                                <option value="Syllabus">Syllabus</option>
+                                <option value="Books">Books</option>
+                                <option value="Lab Manual">Lab Manual</option>
+                            </select>
+                        </div>
+                        
+                        <button id="searchResourcesBtn" class="btn-primary">
+                            <i class="fas fa-search"></i> Search
+                        </button>
+                        
+                        <button id="resetFiltersBtn" class="btn-secondary">
+                            <i class="fas fa-redo"></i> Reset
+                        </button>
+                    </div>
+                    
+                    <p class="filter-help">Select filters and click search to find study materials</p>
+                </div>
+
+                <!-- Resources Display Area -->
+                <div class="resources-display">
+                    <div class="resources-header">
+                        <h3>Available Resources</h3>
+                        <div class="resources-count">
+                            <span id="resourcesCount">0</span> resources found
+                        </div>
+                    </div>
+                    
+                    <div id="resourcesList" class="resources-list">
+                        <div class="loading">
+                            <i class="fas fa-spinner fa-spin"></i>
+                            <p>Loading resources...</p>
+                        </div>
+                    </div>
+                    
+                    <div id="noResources" class="empty-state" style="display: none;">
+                        <i class="fas fa-folder-open fa-3x"></i>
+                        <h4>No Resources Found</h4>
+                        <p>Try adjusting your filters or check back later</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Analytics Section -->
+        <section id="analytics" class="dashboard-section">
+            <div class="section-header">
+                <h2><i class="fas fa-chart-bar"></i> Analytics</h2>
+                <p>Your campus activity insights</p>
+            </div>
+            
+            <div class="analytics-grid">
+                <div class="analytics-card">
+                    <h3><i class="fas fa-calendar-check"></i> Exam Schedule</h3>
+                    <div class="upcoming-exams" id="upcomingExamsList">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+                
+                <div class="analytics-card">
+                    <h3><i class="fas fa-comment-dots"></i> Recent Feedback</h3>
+                    <div class="recent-feedback" id="recentFeedback">
+                        <!-- Will be populated by JS -->
+                    </div>
+                </div>
+                
+                <div class="analytics-card full-width">
+                    <h3><i class="fas fa-chart-pie"></i> Resource Distribution</h3>
+                    <canvas id="resourceChart"></canvas>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Chatbot Icon -->
+    <div class="chatbot-icon" id="chatbotIcon">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <script src="js/firebase.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/feedback.js"></script>
+    <script src="js/exam.js"></script>
+    <script src="js/chatbot.js"></script>
+    
+    <!-- Resources JavaScript -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Resources module loaded');
+            initializeResources();
+        });
+
+        function initializeResources() {
+            // Set up event listeners
+            document.getElementById('searchResourcesBtn').addEventListener('click', searchResources);
+            document.getElementById('resetFiltersBtn').addEventListener('click', resetFilters);
+            
+            // Load initial resources
+            loadResources();
+        }
+
+        function searchResources() {
+            const subject = document.getElementById('subjectInput').value.trim();
+            const department = document.getElementById('departmentSelect').value;
+            const semester = document.getElementById('semesterSelect').value;
+            const unit = document.getElementById('unitSelect').value;
+            const type = document.getElementById('typeSelect').value;
+            
+            console.log('Searching with filters:', { subject, department, semester, unit, type });
+            
+            // Show loading state
+            const resourcesList = document.getElementById('resourcesList');
+            resourcesList.innerHTML = '<div class="loading"><i class="fas fa-spinner fa-spin"></i><p>Searching resources...</p></div>';
+            document.getElementById('noResources').style.display = 'none';
+            
+            loadResources(subject, department, semester, unit, type);
+        }
+
+        function resetFilters() {
+            document.getElementById('subjectInput').value = '';
+            document.getElementById('departmentSelect').value = '';
+            document.getElementById('semesterSelect').value = '';
+            document.getElementById('unitSelect').value = '';
+            document.getElementById('typeSelect').value = '';
+            
+            // Reload all resources
+            loadResources();
+        }
+
+        function loadResources(subject = '', department = '', semester = '', unit = '', type = '') {
+            if (!db) {
+                showResourcesError('Firestore not available. Please check your connection.');
+                return;
+            }
+            
+            let query = db.collection("resources");
+            
+            // Apply filters
+            const filters = [];
+            
+            if (subject) {
+                // For exact match (case-insensitive)
+                // We'll need to query all and filter client-side for partial matches
+                filters.push({ field: 'subject', value: subject.toLowerCase(), isPartial: true });
+            }
+            if (department) {
+                filters.push({ field: 'department', value: department, isPartial: false });
+            }
+            if (semester) {
+                filters.push({ field: 'semester', value: semester, isPartial: false });
+            }
+            if (unit) {
+                filters.push({ field: 'unit', value: unit, isPartial: false });
+            }
+            if (type) {
+                filters.push({ field: 'type', value: type, isPartial: false });
+            }
+            
+            // Get all resources first, then filter client-side
+            query.orderBy("uploadedAt", "desc").get()
+                .then(snapshot => {
+                    const resourcesList = document.getElementById('resourcesList');
+                    const noResourcesDiv = document.getElementById('noResources');
+                    const countElement = document.getElementById('resourcesCount');
+                    
+                    if (snapshot.empty) {
+                        resourcesList.innerHTML = '';
+                        noResourcesDiv.style.display = 'block';
+                        countElement.textContent = '0';
+                        return;
+                    }
+                    
+                    let html = '';
+                    let filteredCount = 0;
+                    
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        
+                        // Apply filters client-side
+                        let matches = true;
+                        
+                        for (const filter of filters) {
+                            const fieldValue = data[filter.field];
+                            
+                            if (!fieldValue) {
+                                matches = false;
+                                break;
+                            }
+                            
+                            if (filter.isPartial) {
+                                // For partial matching (subject)
+                                if (!fieldValue.toLowerCase().includes(filter.value)) {
+                                    matches = false;
+                                    break;
+                                }
+                            } else {
+                                // For exact matching
+                                if (fieldValue !== filter.value) {
+                                    matches = false;
+                                    break;
+                                }
+                            }
+                        }
+                        
+                        if (matches) {
+                            html += createResourceCard(doc.id, data);
+                            filteredCount++;
+                        }
+                    });
+                    
+                    if (filteredCount === 0) {
+                        resourcesList.innerHTML = '';
+                        noResourcesDiv.style.display = 'block';
+                    } else {
+                        resourcesList.innerHTML = html;
+                        noResourcesDiv.style.display = 'none';
+                    }
+                    
+                    countElement.textContent = filteredCount;
+                })
+                .catch(error => {
+                    console.error("Error loading resources:", error);
+                    showResourcesError('Error loading resources. Please try again.');
+                });
+        }
+
+        function createResourceCard(id, data) {
+            const iconMap = {
+                'notes': 'fas fa-file-alt',
+                'pyq': 'fas fa-file-pdf',
+                'syllabus': 'fas fa-book',
+                'books': 'fas fa-book-open',
+                'lab_manual': 'fas fa-flask'
+            };
+            
+            const iconClass = iconMap[data.type] || 'fas fa-file';
+            const date = data.uploadDate ? data.uploadDate.toDate().toLocaleDateString() : 'Unknown';
+            const fileSize = data.fileSize ? formatFileSize(data.fileSize) : '';
+            
+            return `
+                <div class="resource-card" data-id="${id}">
+                    <div class="resource-icon">
+                        <i class="${iconClass}"></i>
+                    </div>
+                    <div class="resource-info">
+                        <h4>${data.subject || 'Untitled'}</h4>
+                        <div class="resource-meta">
+                            <span class="meta-item">
+                                <i class="fas fa-building"></i> ${data.department || 'N/A'}
+                            </span>
+                            <span class="meta-item">
+                                <i class="fas fa-layer-group"></i> ${data.semester || 'N/A'}
+                            </span>
+                            ${data.unit ? `<span class="unit-badge">${data.unit}</span>` : ''}
+                            <span class="meta-item">
+                                <i class="fas fa-tag"></i> ${data.type || 'N/A'}
+                            </span>
+                            <span class="meta-item">
+                                <i class="fas fa-calendar"></i> ${date}
+                            </span>
+                            ${fileSize ? `<span class="meta-item">
+                                <i class="fas fa-weight"></i> ${fileSize}
+                            </span>` : ''}
+                        </div>
+                        <div class="resource-description">
+                            ${data.description || 'No description available.'}
+                        </div>
+                    </div>
+                    <div class="resource-actions">
+                        <button class="btn-primary btn-sm" onclick="viewResource('${id}')">
+                            <i class="fas fa-eye"></i> View
+                        </button>
+                        <button class="btn-secondary btn-sm" onclick="downloadResource('${id}', '${data.fileName || data.subject || 'resource'}')">
+                            <i class="fas fa-download"></i> Download
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function formatFileSize(bytes) {
+            if (!bytes || bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function viewResource(id) {
+            // Open resource in a modal or new tab
+            db.collection("resources").doc(id).get()
+                .then(doc => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        showResourceModal(doc.id, data);
+                    } else {
+                        showNotification('Resource not found', 'error');
+                    }
+                })
+                .catch(error => {
+                    console.error("Error viewing resource:", error);
+                    showNotification('Error loading resource', 'error');
+                });
+        }
+
+        function showResourceModal(id, data) {
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.innerHTML = `
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>${data.subject || 'Resource Details'}</h3>
+                        <button class="close" onclick="this.closest('.modal').remove()">&times;</button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="resource-details">
+                            <div class="detail-item">
+                                <strong>Subject:</strong> ${data.subject || 'N/A'}
+                            </div>
+                            <div class="detail-item">
+                                <strong>Department:</strong> ${data.department || 'N/A'}
+                            </div>
+                            <div class="detail-item">
+                                <strong>Semester:</strong> ${data.semester || 'N/A'}
+                            </div>
+                            ${data.unit ? `<div class="detail-item">
+                                <strong>Unit:</strong> ${data.unit}
+                            </div>` : ''}
+                            <div class="detail-item">
+                                <strong>Type:</strong> ${data.type || 'N/A'}
+                            </div>
+                            <div class="detail-item">
+                                <strong>Uploaded:</strong> ${data.uploadDate ? data.uploadDate.toDate().toLocaleString() : 'Unknown'}
+                            </div>
+                            ${data.description ? `<div class="detail-item">
+                                <strong>Description:</strong> ${data.description}
+                            </div>` : ''}
+                            ${data.fileName ? `<div class="detail-item">
+                                <strong>File:</strong> ${data.fileName}
+                            </div>` : ''}
+                            ${data.fileSize ? `<div class="detail-item">
+                                <strong>Size:</strong> ${formatFileSize(data.fileSize)}
+                            </div>` : ''}
+                        </div>
+                        <div class="modal-actions">
+                            ${data.fileURL ? `<button class="btn-primary" onclick="window.open('${data.fileURL}', '_blank')">
+                                <i class="fas fa-external-link-alt"></i> Open File
+                            </button>` : ''}
+                            ${data.fileURL ? `<button class="btn-secondary" onclick="downloadResource('${id}', '${data.fileName || data.subject || 'resource'}')">
+                                <i class="fas fa-download"></i> Download
+                            </button>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            // Close modal when clicking outside
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.remove();
+                }
+            });
+        }
+
+        function downloadResource(id, fileName) {
+            // Implement download logic
+            db.collection("resources").doc(id).get()
+                .then(doc => {
+                    if (doc.exists) {
+                        const data = doc.data();
+                        if (data.fileURL) {
+                            const link = document.createElement('a');
+                            link.href = data.fileURL;
+                            link.download = fileName || data.subject || 'resource';
+                            link.target = '_blank';
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                            showNotification('Download started', 'success');
+                        } else {
+                            showNotification('File URL not available', 'error');
+                        }
+                    }
+                })
+                .catch(error => {
+                    console.error("Error downloading resource:", error);
+                    showNotification('Error downloading file', 'error');
+                });
+        }
+
+        function showResourcesError(message) {
+            const resourcesList = document.getElementById('resourcesList');
+            resourcesList.innerHTML = `
+                <div class="error-state">
+                    <i class="fas fa-exclamation-triangle fa-2x"></i>
+                    <p>${message}</p>
+                    <button onclick="loadResources()" class="btn-secondary">
+                        <i class="fas fa-redo"></i> Retry
+                    </button>
+                </div>
+            `;
+        }
+
+        function showNotification(message, type = 'info') {
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            
+            let icon = 'info-circle';
+            if (type === 'success') icon = 'check-circle';
+            if (type === 'error') icon = 'exclamation-circle';
+            
+            notification.innerHTML = `
+                <i class="fas fa-${icon}"></i>
+                <span>${message}</span>
+                <button onclick="this.parentElement.remove()">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentElement) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        // Make functions globally available
+        window.searchResources = searchResources;
+        window.resetFilters = resetFilters;
+        window.viewResource = viewResource;
+        window.downloadResource = downloadResource;
+        window.loadResources = loadResources;
+    </script>
+</body>
+</html>

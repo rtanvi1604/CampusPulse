@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPulse | Student Management Platform</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo">
+                <i class="fas fa-university"></i>
+                <span>CampusPulse</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#features"><i class="fas fa-star"></i> Features</a></li>
+                <li><a href="#feedback"><i class="fas fa-comment"></i> Feedback</a></li>
+                <li><a href="#exams"><i class="fas fa-calendar-alt"></i> Exams</a></li>
+                <li><a href="#resources"><i class="fas fa-book"></i> Resources</a></li>
+                <li><a href="dashboard.html" class="btn-login"><i class="fas fa-sign-in-alt"></i> Dashboard</a></li>
+            </ul>
+            <div class="hamburger">
+                <i class="fas fa-bars"></i>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-container">
+            <div class="hero-content">
+                <h1 class="hero-title">Welcome to <span class="highlight">CampusPulse</span></h1>
+                <p class="hero-subtitle">Your all-in-one campus management and student wellness platform</p>
+                <div class="hero-buttons">
+                    <a href="dashboard.html" class="btn-primary">
+                        <i class="fas fa-rocket"></i> Launch Dashboard
+                    </a>
+                    <a href="#features" class="btn-secondary">
+                        <i class="fas fa-info-circle"></i> Learn More
+                    </a>
+                </div>
+            </div>
+            <div class="hero-image">
+                <div class="floating-cards">
+                    <div class="card floating-card-1">
+                        <i class="fas fa-chart-line"></i>
+                        <h4>Exam Analytics</h4>
+                    </div>
+                    <div class="card floating-card-2">
+                        <i class="fas fa-comments"></i>
+                        <h4>Anonymous Feedback</h4>
+                    </div>
+                    <div class="card floating-card-3">
+                        <i class="fas fa-book-open"></i>
+                        <h4>Study Resources</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="features">
+        <div class="container">
+            <h2 class="section-title">Our Features</h2>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h3>Exam Load Analyzer</h3>
+                    <p>Track and visualize your exam schedule with intelligent load prediction to manage study time effectively.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-comment-medical"></i>
+                    </div>
+                    <h3>Anonymous Feedback</h3>
+                    <p>Share your campus experience anonymously with sentiment analysis for better administration.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-cloud-download-alt"></i>
+                    </div>
+                    <h3>Smart Resources</h3>
+                    <p>Access notes, PYQs, and study materials filtered by department and semester.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-robot"></i>
+                    </div>
+                    <h3>AI Assistant</h3>
+                    <p>24/7 chatbot support for campus queries, exam tips, and resource guidance.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Quick Access Cards -->
+    <section class="quick-access">
+        <div class="container">
+            <h2 class="section-title">Quick Access</h2>
+            <div class="access-grid">
+                <a href="dashboard.html#feedback" class="access-card">
+                    <i class="fas fa-feedback"></i>
+                    <h3>Give Feedback</h3>
+                    <p>Share your thoughts anonymously</p>
+                </a>
+                <a href="dashboard.html#exams" class="access-card">
+                    <i class="fas fa-calendar-check"></i>
+                    <h3>Add Exam</h3>
+                    <p>Schedule your exams</p>
+                </a>
+                <a href="dashboard.html#resources" class="access-card">
+                    <i class="fas fa-download"></i>
+                    <h3>Get Resources</h3>
+                    <p>Notes & PYQs</p>
+                </a>
+                <a href="admin-panel.html" class="access-card admin-access">
+                    <i class="fas fa-shield-alt"></i>
+                    <h3>Admin Panel</h3>
+                    <p>For administrators</p>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <i class="fas fa-university"></i>
+                    <span>CampusPulse</span>
+                </div>
+                <p>Enhancing campus experience through technology</p>
+                <div class="footer-links">
+                    <a href="#"><i class="fab fa-github"></i></a>
+                    <a href="#"><i class="fab fa-linkedin"></i></a>
+                    <a href="#"><i class="fab fa-twitter"></i></a>
+                </div>
+            </div>
+            <p class="copyright">© 2024 CampusPulse. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Chatbot Icon -->
+    <div class="chatbot-icon" id="chatbotIcon">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <!-- Chatbot Window -->
+    <div class="chatbot-window" id="chatbotWindow">
+        <div class="chatbot-header">
+            <h4><i class="fas fa-robot"></i> CampusPulse Assistant</h4>
+            <button class="close-chat"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="chatbot-messages" id="chatbotMessages">
+            <div class="message bot">
+                <p>Hello! I'm your campus assistant. How can I help you today?</p>
+            </div>
+        </div>
+        <div class="chatbot-input">
+            <input type="text" id="chatInput" placeholder="Type your question...">
+            <button id="sendChat"><i class="fas fa-paper-plane"></i></button>
+        </div>
+    </div>
+
+    <script src="js/firebase.js"></script>
+    <script src="js/main.js"></script>
+    <script src="js/chatbot.js"></script>
+</body>
+</html>

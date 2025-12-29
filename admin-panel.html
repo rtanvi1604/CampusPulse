@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusPulse | Admin Panel</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-shield-alt"></i>
+                    <span>CampusPulse Admin</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#overview" class="nav-item active">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#feedback" class="nav-item">
+                    <i class="fas fa-comments"></i>
+                    <span>Feedback Analytics</span>
+                </a>
+                <a href="#exams" class="nav-item">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span>Exam Analytics</span>
+                </a>
+                <a href="#resources" class="nav-item">
+                    <i class="fas fa-database"></i>
+                    <span>Resource Management</span>
+                </a>
+                <a href="index.html" class="nav-item">
+                    <i class="fas fa-home"></i>
+                    <span>Back to Home</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Top Bar -->
+            <header class="top-bar">
+                <div class="top-bar-left">
+                    <h1><i class="fas fa-shield-alt"></i> Admin Dashboard</h1>
+                </div>
+                <div class="top-bar-right">
+                    <div class="admin-controls">
+                        <button class="btn-refresh" onclick="refreshData()">
+                            <i class="fas fa-sync-alt"></i> Refresh
+                        </button>
+                        <div class="user-profile">
+                            <i class="fas fa-user-tie"></i>
+                            <span>Administrator</span>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Overview -->
+            <section id="overview" class="dashboard-section">
+                <div class="section-header">
+                    <h2>System Overview</h2>
+                    <p>Real-time campus analytics and insights</p>
+                </div>
+                
+                <div class="admin-stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <h3>Active Users</h3>
+                        <div class="stat-value" id="activeUsers">--</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-comment-dots"></i>
+                        </div>
+                        <h3>Total Feedback</h3>
+                        <div class="stat-value" id="totalFeedback">--</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <h3>Scheduled Exams</h3>
+                        <div class="stat-value" id="totalExams">--</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">
+                            <i class="fas fa-download"></i>
+                        </div>
+                        <h3>Total Resources</h3>
+                        <div class="stat-value" id="totalResources">--</div>
+                    </div>
+                </div>
+                
+                <div class="charts-grid">
+                    <div class="chart-container">
+                        <h3><i class="fas fa-chart-pie"></i> Feedback Sentiment</h3>
+                        <canvas id="sentimentChart"></canvas>
+                    </div>
+                    <div class="chart-container">
+                        <h3><i class="fas fa-chart-bar"></i> Weekly Activity</h3>
+                        <canvas id="activityChart"></canvas>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feedback Analytics -->
+            <section id="feedback" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-comments"></i> Feedback Analytics</h2>
+                    <p>Student feedback with sentiment analysis</p>
+                </div>
+                
+                <div class="content-card">
+                    <div class="filter-bar">
+                        <div class="filter-group">
+                            <label><i class="fas fa-filter"></i> Filter by:</label>
+                            <select id="feedbackFilter">
+                                <option value="all">All Feedback</option>
+                                <option value="positive">Positive Only</option>
+                                <option value="stressed">Stressed Only</option>
+                                <option value="neutral">Neutral Only</option>
+                            </select>
+                            <select id="categoryFilter">
+                                <option value="all">All Categories</option>
+                                <option value="Academics">Academics</option>
+                                <option value="Exams">Exams</option>
+                                <option value="Infrastructure">Infrastructure</option>
+                                <option value="Hostel">Hostel</option>
+                                <option value="Transport">Transport</option>
+                            </select>
+                            <select id="timeFilter">
+                                <option value="all">All Time</option>
+                                <option value="week">Last Week</option>
+                                <option value="month">Last Month</option>
+                            </select>
+                        </div>
+                        <button class="filter-btn" onclick="filterFeedback()">
+                            <i class="fas fa-search"></i> Apply Filters
+                        </button>
+                    </div>
+                    
+                    <div class="feedback-list" id="adminFeedbackList">
+                        <!-- Feedback will be loaded here -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Exam Analytics -->
+            <section id="exams" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-calendar-alt"></i> Exam Analytics</h2>
+                    <p>Exam schedule and load analysis</p>
+                </div>
+                
+                <div class="content-card">
+                    <div class="exam-analytics">
+                        <div class="exam-chart-section">
+                            <h3><i class="fas fa-chart-line"></i> Exam Load Timeline</h3>
+                            <canvas id="examLoadChart"></canvas>
+                        </div>
+                        <div class="exam-summary">
+                            <h3><i class="fas fa-list-alt"></i> Exam Summary</h3>
+                            <div class="summary-grid" id="examSummary">
+                                <!-- Will be populated by JS -->
+                            </div>
+                            <div class="high-load-warning" id="highLoadWarning">
+                                <!-- High load warnings will appear here -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Resource Management -->
+            <section id="resources" class="dashboard-section">
+                <div class="section-header">
+                    <h2><i class="fas fa-database"></i> Resource Management</h2>
+                    <p>Manage study materials and resources</p>
+                </div>
+                
+                <div class="content-card">
+                    <div class="resource-management">
+                        <div class="upload-section">
+                            <h3><i class="fas fa-upload"></i> Upload Resources</h3>
+                            <button class="upload-btn" onclick="window.open('upload-notes.html', '_blank')">
+                                <i class="fas fa-plus-circle"></i> Add New Resource
+                            </button>
+                        </div>
+                        
+                        <div class="resource-table">
+                            <h3><i class="fas fa-table"></i> All Resources</h3>
+                            <div class="table-container">
+                                <table id="resourcesTable">
+                                    <thead>
+                                        <tr>
+                                            <th>Subject</th>
+                                            <th>Department</th>
+                                            <th>Semester</th>
+                                            <th>Type</th>
+                                            <th>Upload Date</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="resourcesTableBody">
+                                        <!-- Will be populated by JS -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="js/firebase.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
